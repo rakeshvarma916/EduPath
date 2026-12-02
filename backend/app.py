@@ -6,18 +6,28 @@ from contextlib import contextmanager
 from datetime import timedelta
 from pathlib import Path
 
-from flask import Flask, jsonify, request, session
+from flask import Flask, jsonify, request, send_from_directory, session
 from flask_cors import CORS
 from werkzeug.security import check_password_hash, generate_password_hash
 
 
-app = Flask(__name__)
+FRONTEND_DIST = Path(__file__).resolve().parent.parent / "dist"
+
+app = Flask(
+    __name__,
+    static_folder=str(FRONTEND_DIST),
+    static_url_path="",
+)
 
 app.config.update(
+    # We will set a stable secret on the host before deploying.
     SECRET_KEY=os.environ.get("EDUPATH_SECRET_KEY") or secrets.token_hex(32),
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
-    SESSION_COOKIE_SECURE=False,  # Local development only; use HTTPS in production.
+    # Local development uses HTTP; the host will enable this for HTTPS.
+    SESSION_COOKIE_SECURE=(
+        os.environ.get("EDUPATH_COOKIE_SECURE", "false").lower() == "true"
+    ),
     PERMANENT_SESSION_LIFETIME=timedelta(days=30),
 )
 
@@ -28,6 +38,11 @@ CORS(
 )
 
 DATABASE_PATH = Path(__file__).with_name("edupath.db")
+
+
+@app.get("/")
+def serve_frontend():
+    return send_from_directory(FRONTEND_DIST, "index.html")
 
 
 @contextmanager
@@ -80,10 +95,12 @@ def student_response(student):
 
 @app.get("/api/health")
 def health_check():
-    return jsonify({
-        "status": "ok",
-        "message": "EduPath backend is running",
-    })
+    return jsonify(
+        {
+            "status": "ok",
+            "message": "EduPath backend is running",
+        }
+    )
 
 
 @app.post("/api/register")
@@ -251,18 +268,3 @@ initialize_database()
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
-    # Python environment and cache
-backend/.venv/
-.venv/
-venv/
-__pycache__/
-**/__pycache__/
-*.py[cod]
-
-# Local database and private settings
-*.db
-*.sqlite
-*.sqlite3
-.env
-.env.*
-!.env.example
