@@ -73,7 +73,7 @@ def get_db():
     url = _database_url()
     if url:
         return _PostgresConnection(url)
-    if os.environ.get("RENDER"):
+    if os.environ.get("RENDER") or os.environ.get("RAILWAY_ENVIRONMENT"):
         raise RuntimeError("DATABASE_URL is required for the hosted database.")
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
@@ -89,7 +89,7 @@ def init_db():
         with psycopg.connect(url) as conn:
             conn.execute(POSTGRES_SCHEMA_PATH.read_text(encoding="utf-8"), prepare=False)
         return
-    if os.environ.get("RENDER"):
+    if os.environ.get("RENDER") or os.environ.get("RAILWAY_ENVIRONMENT"):
         raise RuntimeError("DATABASE_URL is required for the hosted database.")
     conn = get_db()
     try:

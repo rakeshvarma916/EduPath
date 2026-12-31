@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import LoginPage from './loginpage'
 import ProfilePanel from './profilepannel'
 import ExploreSkillsPage from './ExploreSkillsPage'
@@ -280,22 +280,62 @@ function App() {
   const [weeklyStudySeconds, setWeeklyStudySeconds] = useState(0)
   const [courseStudySeconds, setCourseStudySeconds] = useState(0)
   const [planLoaded, setPlanLoaded] = useState(false)
+  const [planLoadError, setPlanLoadError] = useState('')
+  const [planSaveError, setPlanSaveError] = useState('')
+  const [planSaveRetry, setPlanSaveRetry] = useState(0)
+  const planRequest = useRef(null)
+  const planBaseline = useRef(null)
   // Set when a new roadmap would replace one that already has progress.
   const [pendingReplace, setPendingReplace] = useState(null)
 
-  function applySavedPlan(studentData) {
+  async function applySavedPlan(studentData) {
+    planRequest.current?.abort()
+    const controller = new AbortController()
+    planRequest.current = controller
+    planBaseline.current = null
+    setPlanLoaded(false)
+    setPlanLoadError('')
+    setPlanSaveError('')
+
     let plan = {}
-
     try {
-      const savedValue = window.localStorage.getItem(
-        getLearningPlanStorageKey(studentData)
-      )
+      const response = await fetch(`${API_BASE_URL}/api/plan`, {
+        credentials: 'include',
+        signal: controller.signal,
+      })
+      if (!response.ok) throw new Error('Could not load your saved plan.')
+      const result = await response.json()
+      if (!Object.prototype.hasOwnProperty.call(result, 'plan') ||
+          (result.plan !== null && (typeof result.plan !== 'object' || Array.isArray(result.plan)))) {
+        throw new Error('The saved plan response was invalid.')
+      }
+      if (controller.signal.aborted) return
 
-      if (savedValue) {
-        plan = JSON.parse(savedValue)
+      let localPlan = null
+      try {
+        const key = getLearningPlanStorageKey(studentData)
+        const cached = window.localStorage.getItem(key)
+        if (cached) {
+          localPlan = JSON.parse(cached)
+          // Preserve the browser's previous copy before syncing server data.
+          if (!window.localStorage.getItem(key + ':before-server-sync')) {
+            window.localStorage.setItem(key + ':before-server-sync', cached)
+          }
+        }
+      } catch {
+        // Browser storage is optional.
+      }
+      if (result.plan !== null) {
+        plan = result.plan
+      } else if (localPlan && typeof localPlan === 'object' && !Array.isArray(localPlan)) {
+        plan = localPlan
+        planBaseline.current = '__local_plan__'
       }
     } catch {
-      plan = {}
+      if (!controller.signal.aborted) {
+        setPlanLoadError('Your saved plan could not be loaded. No changes will be saved until it loads.')
+      }
+      return
     }
 
     const parsedHours = Number.parseFloat(plan.hoursPerWeek)
@@ -315,7 +355,7 @@ function App() {
     setRoadmap(
       Array.isArray(plan.roadmap) && plan.roadmap.length > 0
         ? withMilestoneIds(plan.roadmap)
-        : startingMilestones
+        : []
     )
     setSelectedCourse(plan.selectedCourse || null)
     setCourseId(plan.courseId || 'starter')
@@ -526,16 +566,36 @@ function App() {
       courseId,
     }
 
-    const timeoutId = window.setTimeout(() => {
-      fetch(`${API_BASE_URL}/api/plan`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify(plan),
-      }).catch(() => {
-        // Offline or the backend is down - localStorage still has it, and
-        // the next change will try to sync again.
-      })
+    const serialized = JSON.stringify(plan)
+    if (planBaseline.current === null) {
+      planBaseline.current = serialized
+      return
+    }
+    if (planBaseline.current === serialized) return
+
+    const owner = planRequest.current
+    const timeoutId = window.setTimeout(async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/plan`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: serialized,
+        })
+        if (!response.ok) throw new Error('Save failed')
+        const result = await response.json()
+        if (owner !== planRequest.current || owner?.signal.aborted) return
+        if (result.preserved) {
+          setPlanSaveError('Your existing saved plan was protected. Reload to see it.')
+          return
+        }
+        planBaseline.current = serialized
+        setPlanSaveError('')
+      } catch {
+        if (owner === planRequest.current && !owner?.signal.aborted) {
+          setPlanSaveError('Your latest changes could not be saved. Please retry.')
+        }
+      }
     }, 1000)
 
     return () => window.clearTimeout(timeoutId)
@@ -551,6 +611,7 @@ function App() {
     weeklySessionGoal,
     pastCourses,
     courseId,
+    planSaveRetry,
   ])
 
   useEffect(() => {
@@ -1065,6 +1126,9 @@ function App() {
   }
 
   async function handleLogout() {
+    planRequest.current?.abort()
+    planRequest.current = null
+    planBaseline.current = null
     try {
       await fetch(`${API_BASE_URL}/api/logout`, {
         method: 'POST',
@@ -1106,6 +1170,22 @@ function App() {
 
   if (!student) {
     return <LoginPage onLogin={handleLogin} onAdminLogin={handleAdminLogin} />
+  }
+
+  if (!planLoaded) {
+    return (
+      <main className="login-page">
+        <section className="login-card">
+          {planLoadError ? (
+            <>
+              <p role="alert">{planLoadError}</p>
+              <button type="button" className="edupath-primary-button" onClick={() => applySavedPlan(student)}>Retry</button>
+              <button type="button" onClick={handleLogout}>Log out</button>
+            </>
+          ) : <p role="status">Loading your saved learning plan…</p>}
+        </section>
+      </main>
+    )
   }
 
   return (
@@ -1168,6 +1248,12 @@ function App() {
       </aside>
 
       <main className="edupath-main" id="overview">
+        {planSaveError && (
+          <div role="alert" className="login-error">
+            {planSaveError}{' '}
+            <button type="button" onClick={() => setPlanSaveRetry((value) => value + 1)}>Retry save</button>
+          </div>
+        )}
         <header className="edupath-topbar">
           <span className="edupath-breadcrumb">
             Workspace / {pageLabels[activePage] || 'Overview'}
@@ -1526,5 +1612,3 @@ function App() {
 }
 
 export default App
-
-

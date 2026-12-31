@@ -50,6 +50,32 @@ def get_plan():
     return jsonify({"plan": plan})
 
 
+def _is_empty_starter(data):
+    if data.get("generatedGoal") or data.get("selectedCourse") or data.get("pastCourses"):
+        return False
+    if (data.get("courseId") or "starter") != "starter":
+        return False
+    try:
+        return all(float(item.get("progress") or 0) == 0 for item in (data.get("roadmap") or []))
+    except (TypeError, ValueError, AttributeError):
+        return False
+
+
+def _has_saved_learning(row):
+    if not row:
+        return False
+    if row["generated_goal"] or (row["course_id"] or "starter") != "starter":
+        return True
+    try:
+        selected = json.loads(row["selected_course_json"] or "null")
+        past = json.loads(row["past_courses_json"] or "[]")
+        roadmap = json.loads(row["roadmap_json"] or "[]")
+        return bool(selected or past or any(float(item.get("progress") or 0) > 0 for item in roadmap))
+    except (TypeError, ValueError, AttributeError):
+        # Preserve an unfamiliar saved record rather than overwrite it.
+        return True
+
+
 @plan_bp.put("/api/plan")
 def save_plan():
     if not _require_student():
@@ -67,6 +93,15 @@ def save_plan():
 
     db = get_db()
     try:
+        # Older browser builds may send the starter plan immediately after login.
+        # Keep an existing learning plan when that happens.
+        if _is_empty_starter(data):
+            existing = db.execute(
+                "SELECT * FROM learning_plans WHERE user_id = ?", (session["user_id"],)
+            ).fetchone()
+            if _has_saved_learning(existing):
+                return jsonify({"ok": True, "preserved": True})
+
         db.execute(
             """
             INSERT INTO learning_plans (

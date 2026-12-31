@@ -1,0 +1,14 @@
+.git
+node_modules
+dist
+**/node_modules
+**/.venv
+**/venv
+**/__pycache__
+**/*.pyc
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/.env
+**/.env.*
+*.log

@@ -15,7 +15,7 @@ from career import career_bp
 
 # Render sets this automatically on deployed services; locally it's unset,
 # so cookies still work over plain http://localhost during development.
-IS_PRODUCTION = bool(os.environ.get("RENDER"))
+IS_PRODUCTION = bool(os.environ.get("RENDER") or os.environ.get("RAILWAY_ENVIRONMENT"))
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-this")
