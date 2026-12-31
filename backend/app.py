@@ -1,7 +1,7 @@
 import os
 from datetime import timedelta
 
-from flask import Flask
+from flask import Flask, abort, send_from_directory
 from flask_cors import CORS
 
 from db import init_db
@@ -43,21 +43,27 @@ app.register_blueprint(freshquiz_bp)
 app.register_blueprint(career_bp)
 init_db()
 
-# --- If you already serve the built React app from this same Flask process
-# (single Render web service), add a catch-all static route here so that
-# visiting /admin directly loads the SPA instead of 404ing. Example, if your
-# Vite build output lives in a "dist" folder next to this file:
-#
-# from flask import send_from_directory
-#
-# @app.route("/", defaults={"path": ""})
-# @app.route("/<path:path>")
-# def serve_frontend(path):
-#     dist_dir = os.path.join(os.path.dirname(__file__), "dist")
-#     full_path = os.path.join(dist_dir, path)
-#     if path and os.path.exists(full_path):
-#         return send_from_directory(dist_dir, path)
-#     return send_from_directory(dist_dir, "index.html")
+# Render checks this endpoint before making a new deployment live.
+@app.get("/api/health")
+def health_check():
+    return {"status": "ok", "message": "EduPath backend is running"}
+
+
+# The built React app lives beside the backend directory.
+DIST_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dist")
+
+
+@app.get("/")
+def frontend_index():
+    return send_from_directory(DIST_DIR, "index.html")
+
+
+@app.get("/<path:filename>")
+def frontend_file(filename):
+    if filename == "api" or filename.startswith("api/"):
+        abort(404)
+    return send_from_directory(DIST_DIR, filename)
+
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
