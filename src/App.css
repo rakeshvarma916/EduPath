@@ -2467,3 +2467,166 @@ select:focus-visible {
   left: auto;
   z-index: 20;
 }
+
+/* ---------- Profile menu at the bottom-left of the sidebar ---------- */
+.edupath-sidebar {
+  z-index: 30;
+}
+
+.edupath-profile-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.edupath-profile-text strong {
+  font-size: 13px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.edupath-profile-text span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.edupath-sidebar .edupath-profile-dropdown {
+  left: 0;
+  right: auto;
+}
+
+/* ---------- Topics inside each roadmap step ---------- */
+.edupath-topics {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.edupath-topics-label {
+  flex: 0 0 auto;
+  padding-top: 3px;
+  color: #8b95a8;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.edupath-topics ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.edupath-topics li {
+  padding: 3px 8px;
+  border-radius: 6px;
+  color: #4b5565;
+  background: #f1f3f8;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+/* Completed course tests in My progress */
+.edupath-test-history {
+  margin-top: 1.5rem;
+}
+.edupath-test-history-heading,
+.edupath-test-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.edupath-test-history-heading h2 {
+  margin: 0;
+}
+.edupath-test-history-summary {
+  margin: 1rem 0;
+  color: #52657b;
+}
+.edupath-test-history-list {
+  display: grid;
+  gap: 0.8rem;
+}
+.edupath-test-history-item {
+  border: 1px solid #dce4ef;
+  border-radius: 12px;
+  padding: 1rem;
+}
+.edupath-test-history-row strong,
+.edupath-test-history-row span {
+  display: block;
+}
+.edupath-test-history-row span {
+  color: #52657b;
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+}
+.edupath-test-history-score {
+  text-align: right;
+}
+.edupath-test-history-item .edupath-progress-track {
+  margin: 0.75rem 0;
+}
+.edupath-test-history-item summary {
+  cursor: pointer;
+  color: #3158b8;
+}
+
+
+/* Expand the current course's test attempts */
+.edupath-test-history-disclosure {
+  margin-top: 1rem;
+}
+.edupath-test-history-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid #dce4ef;
+  border-radius: 10px;
+  color: #3158b8;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.edupath-test-history-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.edupath-test-history-disclosure > summary:focus-visible {
+  outline: 2px solid #3158b8;
+  outline-offset: 2px;
+}
+.edupath-history-chevron {
+  flex: none;
+  transition: transform 160ms ease;
+}
+.edupath-test-history-disclosure[open] > summary .edupath-history-chevron {
+  transform: rotate(180deg);
+}
+.edupath-test-history-disclosure .edupath-test-history-list {
+  margin-top: 0.8rem;
+}
+
+.edupath-progress-side { display: grid; gap: 18px; min-width: 0; }
+.edupath-next-step h2 { margin: 0; font-size: 18px; }
+.edupath-next-step p:not(.edupath-eyebrow) { color: var(--text-2); line-height: 1.5; }
+
+.edupath-progress-main { display: grid; gap: 18px; min-width: 0; }
+.edupath-test-insights h2 { margin: 0 0 .5rem; font-size: 18px; }
+.edupath-test-insights > p:not(.edupath-eyebrow) { color: var(--text-2); }
+.edupath-insight-stats { display: flex; gap: 1rem; margin: 1rem 0; flex-wrap: wrap; }
+.edupath-insight-stats > div { flex: 1; min-width: 110px; border: 1px solid var(--border); border-radius: 10px; padding: .7rem; }
+.edupath-insight-stats span, .edupath-insight-stats strong { display: block; }
+.edupath-insight-stats span, .edupath-insight-label, .edupath-score-trend small { color: var(--text-2); font-size: .8rem; }
+.edupath-insight-stats strong { font-size: 1.35rem; }
+.edupath-score-trend { display: grid; grid-template-columns: repeat(auto-fit, minmax(42px, 1fr)); gap: .6rem; padding: 0; margin: .7rem 0 1rem; list-style: none; }
+.edupath-score-trend li { display: grid; gap: .3rem; text-align: center; font-size: .8rem; }
+.edupath-score-track { height: 76px; display: flex; align-items: end; background: var(--surface-2, #eef2f8); border-radius: 6px; overflow: hidden; }
+.edupath-score-track span { display: block; width: 100%; background: #315de8; border-radius: 6px 6px 0 0; }
+@media (prefers-reduced-motion: reduce) { .edupath-history-chevron { transition: none; } }

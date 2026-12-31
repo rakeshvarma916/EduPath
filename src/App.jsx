@@ -3,8 +3,11 @@ import LoginPage from './loginpage'
 import ProfilePanel from './profilepannel'
 import ExploreSkillsPage from './ExploreSkillsPage'
 import ProgressPage from './ProgressPage'
+import TestPage from './testpage'
 import PastCourses from './PastCourses'
 import CurrentCourse from './CurrentCourse'
+import AdminDashboard from './AdminDashboard'
+import { getStepContent } from './courseTopics'
 import './App.css'
 
 const API_BASE_URL =
@@ -15,6 +18,7 @@ const pageLabels = {
   overview: 'Overview',
   skills: 'Explore skills',
   progress: 'My progress',
+  test: 'Test',
 }
 
 const startingMilestones = [
@@ -261,6 +265,10 @@ function App() {
   const [rememberLogin, setRememberLogin] = useState(false)
   const [sessionChecking, setSessionChecking] = useState(true)
 
+  // The signed-in admin, if any. Admin and student sessions are mutually
+  // exclusive - signing into one never carries over into the other.
+  const [admin, setAdmin] = useState(null)
+
   const [activePage, setActivePage] = useState('overview')
   const [selectedCourse, setSelectedCourse] = useState(
     savedPlan.selectedCourse || null
@@ -417,6 +425,18 @@ function App() {
         String(dailySeconds + secondsToAdd)
       )
 
+      // Send the increment to the server too, so admin "last active" /
+      // "hours this week" stats reflect real study time, not just what's
+      // cached in this one browser.
+      fetch(`${API_BASE_URL}/api/study-time`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ seconds: secondsToAdd }),
+      }).catch(() => {
+        // Offline or backend down - localStorage still has it.
+      })
+
       setWeeklyStudySeconds(trackedSeconds)
 
       courseSeconds += secondsToAdd
@@ -475,6 +495,50 @@ function App() {
       getLearningPlanStorageKey(student),
       JSON.stringify(plan)
     )
+  }, [
+    student,
+    planLoaded,
+    goal,
+    level,
+    hoursPerWeek,
+    generatedGoal,
+    roadmap,
+    selectedCourse,
+    weeklySessionGoal,
+    pastCourses,
+    courseId,
+  ])
+
+  // Mirrors the effect above, but sends the plan to the server (debounced by
+  // a second) so admin can see real progress instead of only localStorage.
+  useEffect(() => {
+    if (!student || !planLoaded) return
+
+    const plan = {
+      goal,
+      level,
+      hoursPerWeek,
+      generatedGoal,
+      roadmap,
+      selectedCourse,
+      weeklySessionGoal,
+      pastCourses,
+      courseId,
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      fetch(`${API_BASE_URL}/api/plan`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(plan),
+      }).catch(() => {
+        // Offline or the backend is down - localStorage still has it, and
+        // the next change will try to sync again.
+      })
+    }, 1000)
+
+    return () => window.clearTimeout(timeoutId)
   }, [
     student,
     planLoaded,
@@ -622,40 +686,85 @@ function App() {
     applySavedPlan(account)
     setStudent(account)
   }
+
+  // Admin sign-in is completely separate from the student session above -
+  // it never touches `student`, localStorage plan caching, or study timers.
+  async function handleAdminLogin({ email, password }) {
+    const response = await fetch(`${API_BASE_URL}/api/admin/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+      body: JSON.stringify({ email, password }),
+    })
+
+    let result = {}
+
+    try {
+      result = await response.json()
+    } catch {
+      result = {}
+    }
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Could not sign in.')
+    }
+
+    if (!result.admin) {
+      throw new Error('The server did not return admin details.')
+    }
+
+    setAdmin(result.admin)
+  }
+
+  async function handleAdminLogout() {
+    try {
+      await fetch(`${API_BASE_URL}/api/admin/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      })
+    } catch {
+      // Clear the admin session locally even if Flask cannot be reached.
+    } finally {
+      setAdmin(null)
+    }
+  }
+
   async function handleProfileSave(profileData) {
-  const response = await fetch(`${API_BASE_URL}/api/profile`, {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    credentials: 'include',
-    body: JSON.stringify(profileData),
-  })
+    const response = await fetch(`${API_BASE_URL}/api/profile`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+      body: JSON.stringify(profileData),
+    })
 
-  let result = {}
+    let result = {}
 
-  try {
-    result = await response.json()
-  } catch {
-    result = {}
+    try {
+      result = await response.json()
+    } catch {
+      result = {}
+    }
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Could not save your profile.')
+    }
+
+    if (!result.student) {
+      throw new Error('The server did not return your saved profile.')
+    }
+
+    const savedStudent = {
+      ...result.student,
+      mobile: result.student.mobile || '',
+    }
+
+    setStudent(savedStudent)
+    return savedStudent
   }
-
-  if (!response.ok) {
-    throw new Error(result.error || 'Could not save your profile.')
-  }
-
-  if (!result.student) {
-    throw new Error('The server did not return your saved profile.')
-  }
-
-  const savedStudent = {
-    ...result.student,
-    mobile: result.student.mobile || '',
-  }
-
-  setStudent(savedStudent)
-  return savedStudent
-}
 
   // Builds a saved copy of the roadmap that is about to be replaced.
   // Courses that were only opened from Explore skills, and the sample starter
@@ -697,8 +806,14 @@ function App() {
   function handleSelectCourse(course) {
     if (!course || typeof course !== 'object') return
 
+    // Explore Skills is for browsing. If there's already progress on the
+    // current roadmap, clicking a course here should never silently
+    // discard it or interrupt with a confirmation popup - just open the
+    // course link, the same as any other link on the page.
     if (hasRoadmapProgress) {
-      setPendingReplace({ kind: 'course', course })
+      if (course.url) {
+        window.open(course.url, '_blank', 'noopener,noreferrer')
+      }
       return
     }
 
@@ -779,6 +894,9 @@ function App() {
           milestone.details ||
           milestone.task ||
           'Work through this part of the recommended course before moving to the next step.',
+        topics: Array.isArray(milestone.topics)
+          ? milestone.topics.filter((topic) => typeof topic === 'string')
+          : [],
         progress,
         status:
           milestone.status ||
@@ -860,7 +978,14 @@ function App() {
       id: createMilestoneId(),
       number: String(index + 1).padStart(2, '0'),
       title,
-      description: `Step ${index + 1}: study this topic as part of your ${hoursPerWeek}-hour weekly plan.`,
+      kind: 'generated',
+      level,
+      description: getStepContent(
+        { kind: 'generated', level },
+        index,
+        chosenGoal,
+        level
+      ).description,
       progress: 0,
       status:
         index === 0 ? 'Start here' : index === 1 ? 'Up next' : 'Coming soon',
@@ -975,8 +1100,12 @@ function App() {
     )
   }
 
+  if (admin) {
+    return <AdminDashboard admin={admin} onLogout={handleAdminLogout} />
+  }
+
   if (!student) {
-    return <LoginPage onLogin={handleLogin} />
+    return <LoginPage onLogin={handleLogin} onAdminLogin={handleAdminLogin} />
   }
 
   return (
@@ -1019,9 +1148,23 @@ function App() {
           >
             My progress
           </button>
+          <button
+            className={`edupath-nav-link ${activePage === 'test' ? 'active' : ''}`}
+            type="button"
+            onClick={() => setActivePage('test')}
+          >
+            Test
+          </button>
         </nav>
 
         <div className="edupath-sidebar-spacer" />
+
+        <ProfilePanel
+          student={student}
+          onSave={handleProfileSave}
+          onLogout={handleLogout}
+          progressStats={profileProgress}
+        />
       </aside>
 
       <main className="edupath-main" id="overview">
@@ -1045,6 +1188,8 @@ function App() {
           <ExploreSkillsPage onSelectCourse={handleSelectCourse} />
         ) : activePage === 'progress' ? (
           <ProgressPage
+            apiBaseUrl={API_BASE_URL}
+            courseTitle={isStarterRoadmap ? '' : currentCourseTitle}
             roadmap={roadmap}
             roadmapProgress={roadmapProgress}
             completedMilestones={completedMilestones}
@@ -1056,6 +1201,21 @@ function App() {
             sessionsRemaining={sessionsRemaining}
             activityWeeks={profileProgress.activityWeeks}
             weeklyGoalCopy={weeklyGoalCopy}
+            onBackToOverview={() => setActivePage('overview')}
+            onOpenTest={() => setActivePage('test')}
+          />
+        ) : activePage === 'test' ? (
+          <TestPage
+            key={courseId}
+            apiBaseUrl={API_BASE_URL}
+            courseId={courseId}
+            studentKey={student.email}
+            courseNumber={selectedCourse?.number || ''}
+            courseTitle={currentCourseTitle}
+            roadmap={roadmap}
+            roadmapProgress={roadmapProgress}
+            isStarter={isStarterRoadmap}
+            onExplore={() => setActivePage('skills')}
             onBackToOverview={() => setActivePage('overview')}
           />
         ) : (
@@ -1205,7 +1365,15 @@ function App() {
                 </div>
 
                 <div className="edupath-milestones">
-                  {roadmap.map((milestone) => (
+                  {roadmap.map((milestone, index) => {
+                    const content = getStepContent(
+                      milestone,
+                      index,
+                      generatedGoal || selectedCourseName,
+                      level
+                    )
+
+                    return (
                     <article
                       className="edupath-milestone"
                       key={milestone.id}
@@ -1226,7 +1394,16 @@ function App() {
                           </span>
                         </div>
 
-                        <p>{milestone.description}</p>
+                        <p>{content.description}</p>
+
+                        <div className="edupath-topics">
+                          <span className="edupath-topics-label">Topics</span>
+                          <ul>
+                            {content.topics.map((topic) => (
+                              <li key={topic}>{topic}</li>
+                            ))}
+                          </ul>
+                        </div>
 
                         {milestone.progress > 0 && (
                           <div className="edupath-small-progress">
@@ -1251,7 +1428,8 @@ function App() {
                           : 'Mark complete'}
                       </button>
                     </article>
-                  ))}
+                    )
+                  })}
                 </div>
               </section>
 
@@ -1348,3 +1526,5 @@ function App() {
 }
 
 export default App
+
+

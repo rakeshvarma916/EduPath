@@ -88,9 +88,9 @@ function ProfilePanel({
       ) : (
         <div className="edupath-profile">
           <div className="edupath-avatar">{initials}</div>
-          <div>
+          <div className="edupath-profile-text">
             <strong>{student.name}</strong>
-            <span>{student.email}</span>
+            <span title={student.email}>{student.email}</span>
           </div>
           <button
             className="edupath-profile-menu"

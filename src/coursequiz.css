@@ -1,0 +1,281 @@
+/* Course quiz panel on the My progress page. Imported by CourseQuiz.jsx.
+   Also relies on the .edupath-quiz-* rules already in mlfeatures.css. */
+
+.cq {
+  margin-top: 20px;
+}
+
+.cq h2 {
+  margin: 2px 0 6px;
+  color: var(--text, #0f172a);
+  font-size: 19px;
+}
+
+.cq h3 {
+  margin: 20px 0 10px;
+  color: var(--text, #0f172a);
+  font-size: 14px;
+}
+
+.cq-muted {
+  margin: 0 0 14px;
+  color: var(--text-2, #475569);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.cq-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cq-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.cq-actions .edupath-primary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Summary stats */
+.cq-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 6px 0 4px;
+}
+
+.cq-stat {
+  display: grid;
+  gap: 2px;
+  padding: 14px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  background: var(--bg, #f8fafc);
+}
+
+.cq-stat span {
+  color: var(--text-3, #64748b);
+  font-size: 12px;
+}
+
+.cq-stat strong {
+  color: var(--text, #0f172a);
+  font-size: 24px;
+}
+
+.cq-stat small {
+  color: var(--text-3, #64748b);
+  font-size: 12px;
+}
+
+/* Level pills */
+.cq-level {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cq-level.tone-great { background: #dcfce7; color: #166534; }
+.cq-level.tone-good { background: #e0f2fe; color: #075985; }
+.cq-level.tone-mid { background: #fef3c7; color: #92400e; }
+.cq-level.tone-low { background: #fee2e2; color: #b91c1c; }
+
+/* History bars */
+.cq-trend-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 110px;
+  padding: 0 4px;
+}
+
+.cq-trend-col {
+  display: flex;
+  flex: 0 0 34px;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+}
+
+.cq-trend-col i {
+  display: block;
+  width: 100%;
+  min-height: 3px;
+  border-radius: 6px 6px 0 0;
+  background: var(--accent, #1d4ed8);
+  opacity: 0.85;
+}
+
+.cq-trend-col small {
+  color: var(--text-3, #64748b);
+  font-size: 11px;
+}
+
+/* Progress while answering */
+.cq-progress {
+  height: 6px;
+  margin: 10px 0 16px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+.cq-progress i {
+  display: block;
+  height: 100%;
+  background: var(--accent, #1d4ed8);
+  transition: width 0.2s ease;
+}
+
+/* Result */
+.cq-score {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin: 12px 0 6px;
+}
+
+.cq-score-ring {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 118px;
+  height: 118px;
+  border: 6px solid currentColor;
+  border-radius: 50%;
+}
+
+.cq-score-ring strong {
+  color: var(--text, #0f172a);
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+.cq-score-ring span {
+  color: var(--text-3, #64748b);
+  font-size: 12px;
+}
+
+.cq-score-ring.tone-great { color: #16a34a; }
+.cq-score-ring.tone-good { color: #0284c7; }
+.cq-score-ring.tone-mid { color: #d97706; }
+.cq-score-ring.tone-low { color: #dc2626; }
+
+.cq-score > div:last-child {
+  flex: 1;
+  min-width: 220px;
+}
+
+.cq-focus {
+  margin: 0;
+  color: #92400e;
+  font-size: 14px;
+}
+
+.cq-part {
+  display: grid;
+  grid-template-columns: minmax(120px, 1.2fr) 2fr 40px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.cq-bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+.cq-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.cq-bar i.good { background: #16a34a; }
+.cq-bar i.mid { background: #d97706; }
+.cq-bar i.low { background: #dc2626; }
+
+.cq-part small {
+  color: var(--text-3, #64748b);
+  text-align: right;
+}
+
+.cq-review {
+  display: grid;
+  gap: 16px;
+}
+
+@media (max-width: 600px) {
+  .cq-part {
+    grid-template-columns: 1fr 40px;
+  }
+
+  .cq-part .cq-bar {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}
+
+.cq-notice {
+  margin: 4px 0 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Feedback under each answered question */
+.cq-feedback {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-left: 4px solid;
+  border-radius: 8px;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.cq-feedback.right {
+  border-color: #16a34a;
+  background: #f0fdf4;
+  color: #14532d;
+}
+
+.cq-feedback.wrong {
+  border-color: #dc2626;
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+
+.cq-feedback p {
+  margin: 4px 0 0;
+}
+
+.cq-feedback p span {
+  font-weight: 600;
+}
+
+.cq-feedback .cq-feedback-why {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(15, 23, 42, 0.1);
+  color: #1e293b;
+}

@@ -1,3 +1,13 @@
+function formatFinish(value) {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  return date.toLocaleDateString(undefined, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
+}
+
 function CurrentCourse({
   title,
   isStarter = false,
@@ -8,6 +18,7 @@ function CurrentCourse({
   total = 0,
   nextTitle = '',
   url = '',
+  estimate = null,
   onExplore,
 }) {
   const percent = Math.min(100, Math.max(0, Number(progress) || 0))
@@ -49,6 +60,14 @@ function CurrentCourse({
               Next up: <strong>{nextTitle}</strong>
             </p>
           )
+        )}
+
+        {!isStarter && !allDone && estimate?.status === 'ok' && (
+          <p className="edupath-current-estimate">
+            At your recent pace you could finish around{' '}
+            <strong>{formatFinish(estimate.finishDate)}</strong>{' '}
+            <small>(rough estimate)</small>
+          </p>
         )}
       </div>
 

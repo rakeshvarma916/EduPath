@@ -1,0 +1,482 @@
+/* Explore skills page. REPLACE the previous Explore block in App.css with this
+   (delete every ".skills-*" rule, and any older ".edupath-explore-*" rules).
+   Prefix: .xp-  Uses the shared tokens already defined in App.css. */
+
+.xp {
+  display: grid;
+  gap: 20px;
+}
+
+/* ---------- Header ---------- */
+
+.xp-header h1 {
+  margin: 4px 0 6px;
+  color: var(--text);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.xp-header p:last-child {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ---------- Buttons (one style system for the whole page) ---------- */
+
+.xp-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.xp-button-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.xp-button-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.xp-button-primary:disabled {
+  background: #e2e8f0;
+  color: var(--text-3);
+  cursor: default;
+}
+
+.xp-button-outline {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.xp-button-outline:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.xp-button:focus-visible,
+.xp-tab:focus-visible,
+.xp-reset:focus-visible,
+.xp-search-clear:focus-visible,
+.xp-details summary:focus-visible,
+.xp-details a:focus-visible,
+.xp select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Recommended ---------- */
+
+.xp-rec {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.xp-rec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.xp-rec-head h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.xp-rec-head span {
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.xp-rec-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xp-rec-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+}
+
+.xp-rec-row + .xp-rec-row {
+  border-top: 1px solid var(--border-soft);
+}
+
+.xp-rec-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.xp-rec-info strong {
+  color: var(--text);
+  font-size: 14px;
+}
+
+.xp-rec-info span {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.xp-rec-match {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- Toolbar ---------- */
+
+.xp-toolbar {
+  display: grid;
+  gap: 14px;
+}
+
+.xp-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 170px 190px;
+  gap: 12px;
+}
+
+.xp-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.xp-search-icon {
+  position: absolute;
+  left: 12px;
+  display: grid;
+  color: var(--text-3);
+  pointer-events: none;
+}
+
+.xp-search input,
+.xp select {
+  width: 100%;
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.xp-search input {
+  padding: 0 38px 0 40px;
+}
+
+.xp select {
+  padding: 0 10px;
+}
+
+.xp-search input::placeholder {
+  color: var(--text-3);
+}
+
+.xp-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.xp-search input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+}
+
+.xp-search-clear {
+  position: absolute;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.xp-search-clear:hover {
+  background: #f1f5f9;
+  color: var(--text);
+}
+
+.xp-tabs-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.xp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.xp-tab {
+  margin-bottom: -1px;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.xp-tab:hover {
+  color: var(--text);
+}
+
+.xp-tab.active {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}
+
+.xp-count {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.xp-reset {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* ---------- Course cards ---------- */
+
+.xp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.xp-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  transition: border-color 0.15s ease;
+}
+
+.xp-card:hover {
+  border-color: #b6c4dc;
+}
+
+.xp-card.is-current {
+  border-color: var(--accent);
+}
+
+.xp-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  margin-bottom: 10px;
+}
+
+.xp-track {
+  margin-right: auto;
+  color: var(--text-3);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.xp-tag {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.xp-tag-current {
+  background: var(--accent);
+  color: #fff;
+}
+
+.xp-card h3 {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.xp-desc {
+  margin: 0 0 14px;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.xp-matched {
+  margin: -6px 0 12px;
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.xp-facts {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  gap: 4px 28px;
+  margin: 0 0 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.xp-facts dt {
+  color: var(--text-3);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.xp-facts dd {
+  margin: 2px 0 0;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.xp-details {
+  margin-bottom: 16px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.xp-details summary {
+  width: fit-content;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.xp-details ol {
+  margin: 10px 0 8px;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+
+.xp-details a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.xp-details a:hover {
+  text-decoration: underline;
+}
+
+.xp-card .xp-button {
+  width: 100%;
+  margin-top: auto;
+}
+
+/* ---------- Empty state ---------- */
+
+.xp-empty {
+  padding: 40px 20px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  text-align: center;
+}
+
+.xp-empty h3 {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-size: 16px;
+}
+
+.xp-empty p {
+  margin: 0 0 14px;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.xp-ideas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 760px) {
+  .xp-controls {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .xp-search {
+    grid-column: 1 / -1;
+  }
+
+  .xp-rec-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .xp-rec-match {
+    display: none;
+  }
+
+  .xp-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .xp-tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+}

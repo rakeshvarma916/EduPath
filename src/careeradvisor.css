@@ -1,0 +1,12 @@
+.career-advisor { margin-top: 1.5rem; }
+.career-advisor h2, .career-advisor h3, .career-advisor h4 { margin: 0 0 .5rem; }
+.career-upload { display: grid; gap: .8rem; margin-top: 1rem; }
+.career-upload label { font-weight: 600; }
+.career-upload input { border: 1px dashed #a8b8d0; border-radius: 10px; padding: 1rem; width: 100%; box-sizing: border-box; }
+.career-upload small, .career-result-card p { color: #52657b; }
+.career-upload button { justify-self: start; }
+.career-results { margin-top: 1.5rem; }
+.career-role-grid, .career-job-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: .8rem; margin: .8rem 0 1.4rem; }
+.career-result-card { border: 1px solid #dce4ef; border-radius: 12px; padding: 1rem; }
+.career-result-card small { color: #3158b8; font-weight: 700; }
+.career-error { color: #b42318; }

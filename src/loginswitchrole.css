@@ -1,0 +1,107 @@
+/* Paste into App.css, replacing every earlier .login-role-switch rule.
+   A segmented control with a sliding indicator. */
+
+.login-role-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 1.5rem;
+  padding: 0.25rem;
+  background: #eef1f8;
+  border: 1px solid rgba(30, 41, 59, 0.08);
+  border-radius: 0.8rem;
+}
+
+.login-role-thumb {
+  position: absolute;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  left: 0.25rem;
+  width: calc(50% - 0.25rem);
+  background: #fff;
+  border-radius: 0.6rem;
+  /* Soft blue glow around the selected option */
+  box-shadow:
+    0 0 0 1px rgba(29, 78, 216, 0.3),
+    0 0 14px 2px rgba(29, 78, 216, 0.35),
+    0 1px 2px rgba(15, 23, 42, 0.12);
+  transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.login-role-switch[data-active='admin'] .login-role-thumb {
+  transform: translateX(100%);
+}
+
+.login-role-switch button {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  border: none;
+  border-radius: 0.6rem;
+  background: transparent;
+  color: #64748b;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.login-role-switch button svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex-shrink: 0;
+}
+
+.login-role-switch button:hover:not(.active):not(:disabled) {
+  color: #1e293b;
+}
+
+.login-role-switch button.active {
+  color: var(--accent, #1d4ed8);
+}
+
+.login-role-switch button:focus-visible {
+  outline: 2px solid var(--accent, #1d4ed8);
+  outline-offset: 2px;
+}
+
+.login-role-switch button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* A ring of light pulses outward each time an option becomes selected. */
+.login-role-switch button.active::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: role-glow-pulse 0.75s ease-out;
+}
+
+@keyframes role-glow-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(29, 78, 216, 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 16px rgba(29, 78, 216, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-role-thumb,
+  .login-role-switch button {
+    transition: none;
+  }
+
+  .login-role-switch button.active::before {
+    animation: none;
+  }
+}
