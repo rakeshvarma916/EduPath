@@ -61,7 +61,7 @@ function RoleIcon({ role }) {
 // onLogin handles the student register/login flow (unchanged from before).
 // onAdminLogin handles the admin flow: just { email, password }, no register.
 function LoginPage({ onLogin, onAdminLogin }) {
-  const [role, setRole] = useState('student') // 'student' | 'admin'
+  const [role, setRole] = useState(() => window.location.pathname.replace(/\/+$/, '') === '/admin' ? 'admin' : 'student')
   const [mode, setMode] = useState('login')
   const [email, setEmail] = useState(() => readRememberedEmail())
   const [password, setPassword] = useState('')

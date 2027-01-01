@@ -4,7 +4,6 @@ import json
 import random
 import re
 import uuid
-from difflib import SequenceMatcher
 
 from flask import Blueprint, jsonify, request
 
@@ -65,11 +64,8 @@ def clean(value, limit):
 
 
 def normalize(value):
-    return re.sub(r"[^\w\s]", "", value.casefold()).strip()
-
-
-def similar(a, b):
-    return a == b or SequenceMatcher(None, a, b).ratio() >= 0.87
+    # Keep punctuation and identifiers that can change the meaning of a question.
+    return re.sub(r"\s+", " ", value).strip().casefold().rstrip(" ?.")
 
 
 def validate(item, step_count):
@@ -171,12 +167,14 @@ def fresh_test():
         if isinstance(question, str)
     ] if isinstance(previous, list) else []
 
-    seen = [normalize(question) for question in previous if question]
+    seen = {normalize(question) for question in previous if question}
 
     questions = []
 
     for _ in range(2):
         if not _allow_ai_call(user_id):
+            if len(questions) >= 8:
+                break
             return jsonify({
                 "error": "AI request limit reached. Try again later."
             }), 429
@@ -199,6 +197,8 @@ def fresh_test():
             )
 
         except (llm.LLMError, ValueError):
+            if len(questions) >= 8:
+                break
             return jsonify({
                 "error": "Could not generate the test. Try again."
             }), 502
@@ -217,10 +217,10 @@ def fresh_test():
 
             key = normalize(question["question"])
 
-            if any(similar(key, old) for old in seen):
+            if key in seen:
                 continue
 
-            seen.append(key)
+            seen.add(key)
             questions.append(question)
 
             if len(questions) == QUESTION_COUNT:
@@ -228,6 +228,9 @@ def fresh_test():
                     "questions": questions
                 })
 
+    if len(questions) >= 8:
+        return jsonify({"questions": questions, "partial": True})
+
     return jsonify({
-        "error": "A complete fresh paper could not be generated. Try again."
+        "error": "Enough fresh questions could not be generated. Try again."
     }), 502

@@ -14,6 +14,14 @@ from tests import test_summaries, test_attempts
 admin_bp = Blueprint("admin", __name__)
 
 
+def _saved_json(value, expected_type, fallback):
+    try:
+        parsed = json.loads(value) if value else fallback
+    except (TypeError, ValueError):
+        return fallback
+    return parsed if isinstance(parsed, expected_type) else fallback
+
+
 def _require_admin():
     return session.get("role") == "admin" and session.get("user_id")
 
@@ -147,10 +155,7 @@ def list_students():
                 (row["id"],),
             ).fetchone()["d"]
 
-            try:
-                selected_course = json.loads(row["selected_course_json"] or "null")
-            except (TypeError, ValueError):
-                selected_course = None
+            selected_course = _saved_json(row["selected_course_json"], dict, {})
 
             course_title = (
                 row["generated_goal"]
@@ -238,18 +243,13 @@ def student_detail(student_id):
     finally:
         db.close()
 
-    roadmap = json.loads(plan_row["roadmap_json"] or "[]") if plan_row else []
-    past_courses = (
-        json.loads(plan_row["past_courses_json"] or "[]") if plan_row else []
-    )
+    roadmap = _saved_json(plan_row["roadmap_json"], list, []) if plan_row else []
+    past_courses = _saved_json(plan_row["past_courses_json"], list, []) if plan_row else []
+    roadmap = [item for item in roadmap if isinstance(item, dict)]
+    past_courses = [item for item in past_courses if isinstance(item, dict)]
     activity = {r["log_date"]: r["seconds"] for r in log_rows}
 
-    try:
-        selected_course = (
-            json.loads(plan_row["selected_course_json"] or "null") if plan_row else None
-        )
-    except (TypeError, ValueError):
-        selected_course = None
+    selected_course = _saved_json(plan_row["selected_course_json"], dict, None) if plan_row else None
 
     return jsonify(
         {

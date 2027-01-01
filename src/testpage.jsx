@@ -138,7 +138,7 @@ function TestPage({
       })
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'Could not generate a new test.')
-      if (!Array.isArray(data.questions) || data.questions.length !== 12) {
+      if (!Array.isArray(data.questions) || data.questions.length < 8 || data.questions.length > 12) {
         throw new Error('The generated test was incomplete. Please try again.')
       }
       const paper = data.questions.map((q) => ({

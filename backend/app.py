@@ -58,6 +58,11 @@ def frontend_index():
     return send_from_directory(DIST_DIR, "index.html")
 
 
+@app.get("/admin", strict_slashes=False)
+def frontend_admin():
+    return frontend_index()
+
+
 @app.get("/<path:filename>")
 def frontend_file(filename):
     if filename == "api" or filename.startswith("api/"):
